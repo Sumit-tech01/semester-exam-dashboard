@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enterprise-grade Academic Study Dashboard">
+    <title>Academic Study Dashboard | Premium SaaS</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans (UI) & Outfit (Headings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            900: '#1e3a8a'
+                        },
+                        dark: {
+                            bg: '#0b1121',
+                            surface: '#151e32',
+                            border: '#2a3b5c'
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 12s infinite',
+                        'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'draw-stroke': 'drawStroke 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': {
+                                transform: 'translate(0px, 0px) scale(1)'
+                            },
+                            '33%': {
+                                transform: 'translate(30px, -50px) scale(1.05)'
+                            },
+                            '66%': {
+                                transform: 'translate(-20px, 20px) scale(0.95)'
+                            },
+                            '100%': {
+                                transform: 'translate(0px, 0px) scale(1)'
+                            },
+                        },
+                        fadeInUp: {
+                            '0%': {
+                                opacity: '0',
+                                transform: 'translateY(20px)'
+                            },
+                            '100%': {
+                                opacity: '1',
+                                transform: 'translateY(0)'
+                            },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': {
+                                opacity: '1',
+                                filter: 'drop-shadow(0 0 12px rgba(16, 185, 129, 0.5))'
+                            },
+                            '50%': {
+                                opacity: '0.9',
+                                filter: 'drop-shadow(0 0 4px rgba(16, 185, 129, 0.2))'
+                            }
+                        },
+                        drawStroke: {
+                            '0%': {
+                                strokeDasharray: '0, 100'
+                            },
+                            '100%': {
+                                strokeDasharray: 'var(--target-progress), 100'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base optimizations */
+        html {
+            scroll-behavior: smooth;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Premium Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Smooth Accordion */
+        .syllabus-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .syllabus-wrapper.open {
+            grid-template-rows: 1fr;
+        }
+
+        .syllabus-inner {
+            overflow: hidden;
+        }
+
+        /* Card Micro-Interactions */
+        .chevron-icon {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-expanded .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Enterprise Focus States */
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        /* Custom SVG Checkbox - High Performance */
+        .custom-checkbox {
+            appearance: none;
+            background: transparent;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.25em;
+            height: 1.25em;
+            border: 2px solid #94a3b8;
+            border-radius: 0.35em;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .custom-checkbox::before {
+            content: "";
+            width: 0.75em;
+            height: 0.75em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .custom-checkbox:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+            transform: scale(1.05);
+        }
+
+        .custom-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        .custom-checkbox:hover:not(:checked) {
+            border-color: #6366f1;
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .dark .custom-checkbox {
+            border-color: #475569;
+        }
+
+        .dark .custom-checkbox:checked {
+            background-color: #6366f1;
+            border-color: #6366f1;
+        }
+
+        /* Unit level marker */
+        .unit-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+
+        .dark .unit-checkbox:checked {
+            background-color: #059669;
+            border-color: #059669;
+        }
+
+        /* Confetti Physics */
+        .confetti {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* SVG Circular Progress */
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 2.5;
+        }
+
+        .dark .circle-bg {
+            stroke: #1e293b;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        /* Gradient mapping for SVG */
+        .circle-gradient {
+            stroke: url(#gradient);
+        }
+    </style>
+</head>
+
+<body class="relative min-h-screen bg-slate-50 dark:bg-dark-bg text-slate-800 dark:text-slate-200 transition-colors duration-300">
+
+    <!-- Ambient Background Lighting -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[45rem] h-[45rem] bg-brand-400/20 dark:bg-brand-600/10 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[120px] animate-blob"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[45rem] h-[45rem] bg-purple-400/20 dark:bg-purple-900/10 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[120px] animate-blob" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Application Shell -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- Enterprise Top Navigation -->
+        <nav class="sticky top-0 z-50 w-full bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl border-b border-slate-200 dark:border-dark-border shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-600 p-1.5 rounded-lg text-white shadow-md shadow-brand-500/20">
+                        <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+                    </div>
+                    <span class="font-heading font-bold text-lg tracking-tight text-slate-900 dark:text-white hidden sm:block">NIAT <span class="text-brand-600 dark:text-brand-400">StudySpace</span></span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors" aria-label="Toggle Dark Mode">
+                        <i data-lucide="moon" id="theme-icon-dark" class="h-4 w-4 hidden"></i>
+                        <i data-lucide="sun" id="theme-icon-light" class="h-4 w-4 hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+            <!-- Context Header -->
+            <header class="animate-fade-in-up">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 font-semibold text-xs tracking-widest uppercase mb-2">
+                            <i data-lucide="building-2" class="h-3.5 w-3.5"></i>
+                            <span id="ui-school-name"></span>
+                        </div>
+                        <h1 id="ui-program-title" class="text-3xl md:text-4xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight"></h1>
+                        <p id="ui-program-name" class="mt-1.5 text-slate-500 dark:text-slate-400 font-medium"></p>
+                    </div>
+                    <!-- Global Countdown -->
+                    <div class="bg-white/50 dark:bg-dark-surface/50 backdrop-blur border border-slate-200 dark:border-dark-border rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                        <div class="p-2.5 bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 rounded-xl">
+                            <i data-lucide="timer" class="h-5 w-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5" id="countdown-label">Next Exam In</p>
+                            <div class="flex gap-2 font-mono font-bold text-lg text-slate-800 dark:text-white leading-none" id="ui-main-countdown">
+                                --:--:--:--
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Intelligence Engine Dashboard -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up" style="animation-delay: 0.1s;">
+
+                <!-- Main Analytics Panel -->
+                <div class="lg:col-span-2 bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border shadow-sm rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute top-0 right-0 p-32 bg-brand-500/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold uppercase tracking-wider rounded-lg flex items-center gap-1.5">
+                                <i data-lucide="target" class="h-3.5 w-3.5"></i> Priority Focus
+                            </span>
+                            <span id="ui-velocity" class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-lg">
+                                -- pace
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl md:text-3xl font-heading font-bold text-slate-900 dark:text-white leading-tight mb-2" id="ui-urgent-subject">Analyzing...</h2>
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2" id="ui-urgent-reason">
+                            <i data-lucide="loader" class="h-4 w-4 animate-spin"></i> Processing schedule optimization
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-100 dark:border-dark-border/50">
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Total Exams</p>
+                            <p class="text-2xl font-heading font-bold text-slate-800 dark:text-white" id="stat-total-exams">-</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Remaining</p>
+                            <p class="text-2xl font-heading font-bold text-brand-600 dark:text-brand-400" id="stat-remaining-exams">-</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Total Topics</p>
+                            <p class="text-2xl font-heading font-bold text-slate-800 dark:text-white" id="stat-total-topics">-</p>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] text-emerald-500 uppercase tracking-widest font-bold">Mastered</p>
+                            <p class="text-2xl font-heading font-bold text-emerald-600 dark:text-emerald-400 flex items-baseline gap-1">
+                                <span id="stat-completed-topics">-</span>
+                                <span class="text-sm text-slate-400 font-sans font-medium" id="stat-topics-label"></span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVG Progress Donut -->
+                <div class="bg-white dark:bg-dark-surface border border-slate-200 dark:border-dark-border shadow-sm rounded-3xl p-6 flex flex-col items-center justify-center relative">
+                    <h3 class="absolute top-6 left-6 text-xs font-bold uppercase tracking-widest text-slate-400">Mastery</h3>
+
+                    <div class="w-full flex-grow flex items-center justify-center mt-6">
+                        <div class="relative w-40 h-40">
+                            <svg viewBox="0 0 36 36" class="circular-chart brand">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#818cf8" />
+                                        <stop offset="100%" stop-color="#4f46e5" />
+                                    </linearGradient>
+                                    <linearGradient id="gradient-success" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#34d399" />
+                                        <stop offset="100%" stop-color="#059669" />
+                                    </linearGradient>
+                                </defs>
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="svg-progress-path" class="circle circle-gradient" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="ui-overall-percentage" class="text-3xl font-heading font-black text-slate-900 dark:text-white">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="ui-motivation-text" class="mt-4 text-sm font-medium text-slate-500 dark:text-slate-400 text-center">Let's begin your preparation.</p>
+                </div>
+            </section>
+
+            <!-- Sticky Control Strip -->
+            <div class="sticky top-20 z-40 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl border border-slate-200 dark:border-dark-border shadow-sm rounded-2xl p-2 flex flex-col md:flex-row items-center gap-2 animate-fade-in-up" style="animation-delay: 0.2s;">
+                <!-- Search Component -->
+                <div class="relative w-full md:flex-grow group">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-brand-500 transition-colors"></i>
+                    <input type="text" id="input-search" placeholder="Search subjects, units, or topics..." class="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-[#0f1623] border border-transparent focus:border-brand-500 dark:focus:border-brand-500 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 transition-all outline-none">
+                </div>
+
+                <!-- Filters & Toggles -->
+                <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto scrollbar-hide">
+                    <div class="relative">
+                        <select id="select-filter" class="appearance-none bg-slate-50 dark:bg-[#0f1623] border border-slate-100 dark:border-transparent focus:border-brand-500 rounded-xl py-3 pl-4 pr-10 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer transition-colors">
+                            <option value="all">All Modes</option>
+                            <option value="TH">Theory (TH)</option>
+                            <option value="PR">Practical (PR)</option>
+                        </select>
+                        <i data-lucide="filter" class="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"></i>
+                    </div>
+
+                    <div class="relative">
+                        <select id="select-sort" class="appearance-none bg-slate-50 dark:bg-[#0f1623] border border-slate-100 dark:border-transparent focus:border-brand-500 rounded-xl py-3 pl-4 pr-10 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer transition-colors">
+                            <option value="date">Date (Asc)</option>
+                            <option value="progress-asc">Needs Study</option>
+                            <option value="progress-desc">Most Mastered</option>
+                        </select>
+                        <i data-lucide="sort-asc" class="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"></i>
+                    </div>
+
+                    <button id="btn-toggle-all" class="flex items-center justify-center gap-2 px-4 py-3 bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 hover:bg-brand-100 dark:hover:bg-brand-500/20 rounded-xl text-sm font-bold transition-colors whitespace-nowrap border border-brand-100 dark:border-brand-500/20">
+                        <i data-lucide="maximize-2" id="icon-toggle-all" class="h-4 w-4"></i>
+                        <span id="text-toggle-all">Expand</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schedule Container (Rendered by JS) -->
+            <div id="container-schedule" class="space-y-4 relative min-h-[400px]" role="list">
+                <!-- Data populated here -->
+            </div>
+
+            <!-- Custom Footer -->
+            <footer class="mt-16 pt-8 pb-4 border-t border-slate-200 dark:border-dark-border/50 text-center text-sm text-slate-500 dark:text-slate-400 animate-fade-in-up" style="animation-delay: 0.3s;">
+                <p class="font-bold text-slate-700 dark:text-slate-300">ADYPU • School of Engineering</p>
+                <a href="https://sumitjagtap.vercel.app" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 hover:underline transition-colors">
+                    sumitjagtap.vercel.app
+                </a>
+                <p class="mt-3 text-xs opacity-75">Best of luck with your examinations!</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Notification System -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none" aria-live="polite"></div>
+
+    <!-- Core Application Logic -->
+    <script>
+        /**
+         * 1. DATA LAYER
+         * Configuration and Raw Academic Data
+         */
+        const Config = {
+            schoolName: "School of Engineering",
+            programCode: "B-EN-CIE25-DS",
+            programName: "B.Tech Computer Science And Engineering (Data Science)",
+            title: "Unit Test (Feb-2026) Dashboard",
+            storageKey: 'academic_saas_progress_v2'
+        };
+
+        const DataStore = [{
+                id: "E0037A",
+                sr: 1,
+                day: "Monday",
+                date: "23",
+                month: "Feb",
+                fullDate: "23/02/2026",
+                time: "11:30 AM - 12:30 PM",
+                isoDate: "2026-02-23T11:30:00",
+                courseCode: "E0037A",
+                course: "Linear Algebra and Calculus",
+                type: "Major",
+                mode: "TH",
+                syllabus: [{
+                    unitId: "u1",
+                    unit: "Unit 1",
+                    topics: ["Intro to Linear Algebra, Scalars & Vectors", "Dot Product & Cross Product", "Vector Space, Basis, and Dimension", "Matrix Operations & Properties", "Determinants and Inverses", "Row Reduction Techniques", "Matrix Subspace & Rank", "Rank By Minors Method", "Solving System of Equations", "EigenValues and EigenVectors"]
+                }, {
+                    unitId: "u2",
+                    unit: "Unit 2",
+                    topics: ["Surds and Irrational Roots", "Relationship between Roots and Coefficients", "Formation Of Equations", "Root Transformations", "Transformation Of Equations", "Reciprocal Equations"]
+                }]
+            },
+            {
+                id: "E0048A",
+                sr: 2,
+                day: "Tuesday",
+                date: "24",
+                month: "Feb",
+                fullDate: "24/02/2026",
+                time: "11:30 AM - 12:30 PM",
+                isoDate: "2026-02-24T11:30:00",
+                courseCode: "E0048A",
+                course: "Introduction to Database management systems",
+                type: "Major",
+                mode: "PR",
+                syllabus: [{
+                    unitId: "u1",
+                    unit: "Unit 1",
+                    topics: ["Introduction to Databases | Part - 1", "Introduction to Databases | Part - 2", "Introduction To SQL Part - 1", "Introduction To SQL | Part -2"]
+                }, {
+                    unitId: "u2",
+                    unit: "Unit 2",
+                    topics: ["Platform Walkthrough", "Querying with SQL | Part - 1", "Querying with SQL | Part - 2", "Querying with SQL | Part - 3", "Querying with SQL | Part 4", "Aggregations", "Group By", "Group By with Having", "SQL Expressions and Functions", "SQL Case Clause and Set Operations"]
+                }]
+            },
+            {
+                id: "E0041A",
+                sr: 3,
+                day: "Wednesday",
+                date: "25",
+                month: "Feb",
+                fullDate: "25/02/2026",
+                time: "11:30 AM - 12:30 PM",
+                isoDate: "2026-02-25T11:30:00",
+                courseCode: "E0041A",
+                course: "Web Application Development II",
+                type: "Major",
+                mode: "PR",
+                syllabus: [{
+                    unitId: "u1",
+                    unit: "Unit 1",
+                    topics: ["More Modern JS Concepts", "More Modern JS Concepts | Part 2", "Factory and Constructor Functions", "More Modern JS Concepts | Part 3", "JS Classes", "JS Promises", "JS Promises | Part 2"]
+                }, {
+                    unitId: "u2",
+                    unit: "Unit 2",
+                    topics: ["More JS Concepts", "JS Modules", "Node Packages"]
+                }]
+            },
+            {
+                id: "E0114A",
+                sr: 4,
+                day: "Thursday",
+                date: "26",
+                month: "Feb",
+                fullDate: "26/02/2026",
+                time: "11:30 AM - 12:30 PM",
+                isoDate: "2026-02-26T11:30:00",
+                courseCode: "E0114A",
+                course: "Data Structures",
+                type: "Major",
+                mode: "PR",
+                syllabus: [{
+                    unitId: "u1",
+                    unit: "Unit 1",
+                    topics: ["C++ Basics Part - 1", "C++ Basics Part - 2", "C++ STL Part - 1", "C++ STL Part - 2", "C++ STL Part - 3", "Introduction To DSA", "Time Complexity", "Space Complexity", "Pseudo Code"]
+                }, {
+                    unitId: "u2",
+                    unit: "Unit 2",
+                    topics: ["Math Basics Part 1", "Math Basics Part 2", "Largest Element", "Second Largest Element", "Maximum Consecutive Ones and Finding Missing Number", "Checking if Array is Sorted and Removing Duplicates", "Moving Zeros to the End"]
+                }]
+            }
+        ];
+
+        /**
+         * 2. EVENT BUS (Pub/Sub Pattern)
+         * Enterprise architecture for decoupled communication
+         */
+        const EventBus = {
+            events: {},
+            on(event, callback) {
+                if (!this.events[event]) this.events[event] = [];
+                this.events[event].push(callback);
+            },
+            emit(event, data) {
+                if (this.events[event]) {
+                    this.events[event].forEach(cb => cb(data));
+                }
+            }
+        };
+
+        /**
+         * 3. CENTRAL STATE MANAGEMENT
+         * Single source of truth. Mutations emit events.
+         */
+        const Store = {
+            progress: {}, // Schema: { courseId: { topicKey: boolean } }
+            ui: {
+                search: "",
+                filter: "all",
+                sort: "date",
+                expanded: false
+            },
+
+            init() {
+                try {
+                    const saved = localStorage.getItem(Config.storageKey);
+                    if (saved) this.progress = JSON.parse(saved);
+                } catch (e) {
+                    console.error("Storage read error", e);
+                }
+
+                DataStore.forEach(c => {
+                    if (!this.progress[c.id]) this.progress[c.id] = {};
+                });
+                EventBus.emit('store:initialized');
+            },
+
+            persist() {
+                localStorage.setItem(Config.storageKey, JSON.stringify(this.progress));
+            },
+
+            setTopic(courseId, topicKey, isCompleted) {
+                if (!this.progress[courseId]) this.progress[courseId] = {};
+                this.progress[courseId][topicKey] = isCompleted;
+                this.persist();
+                EventBus.emit('progress:updated', {
+                    courseId
+                });
+            },
+
+            setUnit(courseId, unitId, count, isCompleted) {
+                if (!this.progress[courseId]) this.progress[courseId] = {};
+                for (let i = 0; i < count; i++) {
+                    this.progress[courseId][`${unitId}_${i}`] = isCompleted;
+                }
+                this.persist();
+                EventBus.emit('progress:updated', {
+                    courseId
+                });
+            },
+
+            reset() {
+                this.progress = {};
+                this.persist();
+                this.init();
+                EventBus.emit('store:reset');
+            },
+
+            setUI(key, value) {
+                this.ui[key] = value;
+                EventBus.emit('ui:changed', {
+                    key,
+                    value
+                });
+            }
+        };
+
+        /**
+         * 4. INTELLIGENCE ENGINE (Analytics & Derived State)
+         */
+        const Engine = {
+            getCourseMetrics(courseId) {
+                const course = DataStore.find(c => c.id === courseId);
+                let total = 0,
+                    completed = 0;
+                course.syllabus.forEach(unit => {
+                    unit.topics.forEach((_, tIdx) => {
+                        total++;
+                        if (Store.progress[courseId]?. [`${unit.unitId}_${tIdx}`]) completed++;
+                    });
+                });
+                return {
+                    total,
+                    completed,
+                    percent: total === 0 ? 0 : Math.round((completed / total) * 100)
+                };
+            },
+
+            getGlobalMetrics() {
+                let totalTopics = 0,
+                    completedTopics = 0,
+                    remainingExams = 0;
+                const now = new Date().getTime();
+
+                DataStore.forEach(c => {
+                    if (new Date(c.isoDate).getTime() > now) remainingExams++;
+                    const m = this.getCourseMetrics(c.id);
+                    totalTopics += m.total;
+                    completedTopics += m.completed;
+                });
+
+                return {
+                    totalExams: DataStore.length,
+                    remainingExams,
+                    totalTopics,
+                    completedTopics,
+                    percent: totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100)
+                };
+            },
+
+            analyzeFocus() {
+                const now = new Date().getTime();
+                // Fixed: Removed the + 24hrs offset so past exams are ignored instantly
+                const upcoming = DataStore.filter(c => new Date(c.isoDate).getTime() > now)
+                    .sort((a, b) => new Date(a.isoDate).getTime() - new Date(b.isoDate).getTime());
+
+                let target = null,
+                    reason = "",
+                    velocity = 0;
+
+                for (let course of upcoming) {
+                    const metrics = this.getCourseMetrics(course.id);
+                    if (metrics.percent < 100) {
+                        target = course;
+                        const daysRemaining = Math.max(1, Math.ceil((new Date(course.isoDate).getTime() - now) / 86400000));
+                        const topicsLeft = metrics.total - metrics.completed;
+                        velocity = Math.ceil(topicsLeft / daysRemaining);
+
+                        if (daysRemaining <= 2) reason = `Critical: Exam in ${daysRemaining} days`;
+                        else reason = `Optimal path: Next pending evaluation`;
+                        break;
+                    }
+                }
+                return {
+                    target,
+                    reason,
+                    velocity
+                };
+            }
+        };
+
+        /**
+         * 5. VIEW COMPONENTS (Pure DOM String Builders)
+         */
+        const Components = {
+            EmptyState() {
+                return `
+                    <div class="text-center py-20 bg-white/50 dark:bg-dark-surface/50 rounded-3xl border border-dashed border-slate-300 dark:border-dark-border">
+                        <i data-lucide="search-x" class="h-12 w-12 mx-auto text-slate-400 mb-4 opacity-50"></i>
+                        <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300 mb-1">No matching results</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-500">Try adjusting your filters or search term.</p>
+                    </div>
+                `;
+            },
+
+            Topic(courseId, unitId, topic, index, isChecked) {
+                const tId = `${unitId}_${index}`;
+                return `
+                    <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer group" aria-label="Toggle ${topic}">
+                        <input type="checkbox" class="custom-checkbox cb-topic mt-0.5 shrink-0" 
+                            data-course="${courseId}" data-topic="${tId}" data-unit="${unitId}" 
+                            ${isChecked ? 'checked' : ''}>
+                        <span class="text-sm font-medium transition-all duration-300 ${isChecked ? 'text-slate-400 dark:text-slate-600 line-through' : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'}">${topic}</span>
+                    </label>
+                `;
+            },
+
+            Syllabus(course, progressState) {
+                return course.syllabus.map(unit => {
+                    let allChecked = true;
+                    const topicsHtml = unit.topics.map((topic, i) => {
+                        const checked = progressState?. [`${unit.unitId}_${i}`] || false;
+                        if (!checked) allChecked = false;
+                        return this.Topic(course.id, unit.unitId, topic, i, checked);
+                    }).join('');
+
+                    return `
+                        <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-100 dark:border-dark-border shadow-sm">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-dark-border/50">
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 dark:bg-brand-500/10 text-brand-700 dark:text-brand-400 font-bold text-xs rounded-lg">
+                                    <i data-lucide="layers" class="h-3.5 w-3.5"></i> ${unit.unit}
+                                </div>
+                                <label class="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer">
+                                    Master Unit
+                                    <input type="checkbox" class="custom-checkbox unit-checkbox w-4 h-4 rounded" 
+                                        data-course="${course.id}" data-unit="${unit.unitId}" data-count="${unit.topics.length}"
+                                        ${allChecked ? 'checked' : ''}>
+                                </label>
+                            </div>
+                            <div class="space-y-1">${topicsHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            CourseCard(course, index, metrics) {
+                const isComplete = metrics.percent === 100;
+
+                // Advanced Status Logic
+                const examTime = new Date(course.isoDate).getTime();
+                const nowTime = new Date().getTime();
+                let status = 'Upcoming';
+
+                if (nowTime > examTime + 3600000) status = 'Completed'; // 1 hr after start
+                else if (nowTime >= examTime) status = 'In Progress';
+                else if (new Date(course.isoDate).toDateString() === new Date().toDateString()) status = 'Today';
+
+                const statusColor = (status === 'Today' || status === 'In Progress') ? 'text-rose-600 border-rose-200 bg-rose-50 dark:text-rose-400 dark:border-rose-900/50 dark:bg-rose-900/20' : (status === 'Completed' ? 'text-slate-500 border-slate-200 bg-slate-50 dark:text-slate-400 dark:border-slate-800 dark:bg-slate-800' : 'text-brand-600 border-brand-200 bg-brand-50 dark:text-brand-400 dark:border-brand-900/50 dark:bg-brand-900/20');
+                const modeColor = course.mode === 'TH' ? 'text-amber-600 border-amber-200 bg-amber-50 dark:text-amber-400 dark:border-amber-900/30 dark:bg-amber-900/10' : 'text-cyan-600 border-cyan-200 bg-cyan-50 dark:text-cyan-400 dark:border-cyan-900/30 dark:bg-cyan-900/10';
+
+                return `
+                    <article class="card-wrapper animate-fade-in-up ${Store.ui.expanded ? 'card-expanded' : ''}" style="animation-delay: ${0.05 * index}s;" data-course-id="${course.id}" data-complete="${isComplete}">
+                        <div class="main-card-bg relative bg-white/80 dark:bg-dark-surface/90 backdrop-blur-xl border border-slate-200 dark:border-dark-border rounded-3xl overflow-hidden transition-all duration-300 z-10 card-header group cursor-pointer shadow-sm hover:shadow-md" role="button" aria-expanded="${Store.ui.expanded}" tabindex="0">
+                            <div class="p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                                
+                                <div class="flex items-start md:items-center gap-5 flex-grow">
+                                    <div class="flex-shrink-0 bg-slate-900 dark:bg-black text-white rounded-2xl w-20 h-24 flex flex-col items-center justify-center relative overflow-hidden shadow-md">
+                                        <div class="absolute inset-0 bg-brand-500/20 mix-blend-screen"></div>
+                                        <span class="text-xs font-bold tracking-widest uppercase opacity-80">${course.month}</span>
+                                        <span class="font-heading font-black text-3xl mt-0.5">${course.date}</span>
+                                    </div>
+                                    
+                                    <div class="w-full">
+                                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                                            <span class="px-2 py-0.5 border border-slate-200 dark:border-dark-border rounded text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400">${course.courseCode}</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${statusColor}">${status}</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${modeColor}">${course.mode === 'TH' ? 'Theory' : 'Practical'}</span>
+                                        </div>
+                                        <h3 class="font-heading font-bold text-lg md:text-xl text-slate-900 dark:text-white leading-tight mb-3 line-clamp-2">${course.course}</h3>
+                                        
+                                        <div class="flex items-center gap-3 max-w-xs">
+                                            <div class="flex-grow bg-slate-100 dark:bg-[#0f1623] rounded-full h-1.5 overflow-hidden shadow-inner">
+                                                <div class="ui-prog-bar h-full rounded-full transition-all duration-700 ease-out ${isComplete ? 'bg-emerald-500' : 'bg-brand-500'}" style="width: ${metrics.percent}%"></div>
+                                            </div>
+                                            <span class="ui-prog-text text-xs font-black tracking-wide ${isComplete ? 'text-emerald-500' : 'text-brand-500'} min-w-[35px] text-right">${metrics.percent}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between md:flex-col md:items-end md:justify-center gap-4 border-t md:border-t-0 border-slate-100 dark:border-dark-border/50 pt-4 md:pt-0">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="clock" class="h-3.5 w-3.5"></i> ${course.time}
+                                    </div>
+                                    <div class="chevron-btn w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-dark-border text-slate-400 transition-colors group-hover:bg-brand-50 group-hover:text-brand-600 dark:group-hover:bg-brand-500/20">
+                                        <i data-lucide="chevron-down" class="h-4 w-4 chevron-icon"></i>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+
+                        <div class="syllabus-wrapper -mt-5 relative z-0 ${Store.ui.expanded ? 'open' : ''}">
+                            <div class="syllabus-inner bg-slate-50/80 dark:bg-dark-surface/40 backdrop-blur rounded-b-3xl border-x border-b border-slate-200 dark:border-dark-border pt-5">
+                                <div class="p-5 md:p-6 pt-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                    ${this.Syllabus(course, Store.progress[course.id])}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }
+        };
+
+        /**
+         * 6. RENDERER (DOM Mutator)
+         * Listens to EventBus and updates UI
+         */
+        const Renderer = {
+            init() {
+                // Initial static binding
+                document.getElementById('ui-school-name').textContent = Config.schoolName;
+                document.getElementById('ui-program-title').textContent = Config.title;
+                document.getElementById('ui-program-name').textContent = `${Config.programName} • ${Config.programCode}`;
+
+                // Bind Events
+                EventBus.on('store:initialized', () => {
+                    this.renderList();
+                    this.updateAnalytics();
+                });
+                EventBus.on('store:reset', () => {
+                    this.renderList();
+                    this.updateAnalytics();
+                });
+                EventBus.on('ui:changed', () => this.renderList());
+                EventBus.on('progress:updated', (data) => {
+                    this.patchCard(data.courseId);
+                    this.updateAnalytics();
+                });
+            },
+
+            getProcessedData() {
+                let data = [...DataStore];
+                const {
+                    search,
+                    filter,
+                    sort
+                } = Store.ui;
+
+                if (filter !== 'all') data = data.filter(c => c.mode === filter);
+
+                if (search) {
+                    const q = search.toLowerCase();
+                    data = data.filter(c =>
+                        c.course.toLowerCase().includes(q) ||
+                        c.courseCode.toLowerCase().includes(q) ||
+                        c.syllabus.some(u => u.unit.toLowerCase().includes(q) || u.topics.some(t => t.toLowerCase().includes(q)))
+                    );
+                }
+
+                if (sort === 'date') data.sort((a, b) => new Date(a.isoDate).getTime() - new Date(b.isoDate).getTime());
+                else data.sort((a, b) => {
+                    const pA = Engine.getCourseMetrics(a.id).percent,
+                        pB = Engine.getCourseMetrics(b.id).percent;
+                    return sort === 'progress-asc' ? pA - pB : pB - pA;
+                });
+
+                return data;
+            },
+
+            renderList() {
+                const container = document.getElementById('container-schedule');
+                const data = this.getProcessedData();
+
+                if (data.length === 0) {
+                    container.innerHTML = Components.EmptyState();
+                } else {
+                    container.innerHTML = data.map((c, i) => Components.CourseCard(c, i, Engine.getCourseMetrics(c.id))).join('');
+                }
+                lucide.createIcons();
+            },
+
+            patchCard(courseId) {
+                // Highly performant targeted DOM update instead of full re-render
+                const card = document.querySelector(`.card-wrapper[data-course-id="${courseId}"]`);
+                if (!card) return;
+
+                const metrics = Engine.getCourseMetrics(courseId);
+                const isComplete = metrics.percent === 100;
+                const wasComplete = card.getAttribute('data-complete') === 'true';
+
+                card.setAttribute('data-complete', isComplete);
+
+                // Update Progress visual
+                const bar = card.querySelector('.ui-prog-bar');
+                const text = card.querySelector('.ui-prog-text');
+                if (bar) {
+                    bar.style.width = `${metrics.percent}%`;
+                    bar.className = `ui-prog-bar h-full rounded-full transition-all duration-700 ease-out ${isComplete ? 'bg-emerald-500' : 'bg-brand-500'}`;
+                }
+                if (text) {
+                    text.textContent = `${metrics.percent}%`;
+                    text.className = `ui-prog-text text-xs font-black tracking-wide ${isComplete ? 'text-emerald-500' : 'text-brand-500'} min-w-[35px] text-right`;
+                }
+
+                // Check Master Unit Checkboxes automatically
+                card.querySelectorAll('.unit-checkbox').forEach(uc => {
+                    const unitId = uc.getAttribute('data-unit');
+                    const childTopics = card.querySelectorAll(`.cb-topic[data-unit="${unitId}"]`);
+                    let allChecked = true;
+                    childTopics.forEach(t => {
+                        if (!t.checked) allChecked = false;
+                    });
+                    uc.checked = allChecked;
+                });
+
+                // Micro-interaction on full completion
+                if (!wasComplete && isComplete) {
+                    Utils.fireConfetti();
+                    card.classList.add('animate-pulse-glow');
+                    setTimeout(() => card.classList.remove('animate-pulse-glow'), 2000);
+                }
+            },
+
+            updateAnalytics() {
+                const global = Engine.getGlobalMetrics();
+
+                document.getElementById('stat-total-exams').textContent = global.totalExams;
+                document.getElementById('stat-remaining-exams').textContent = global.remainingExams;
+                document.getElementById('stat-total-topics').textContent = global.totalTopics;
+                document.getElementById('stat-completed-topics').textContent = global.completedTopics;
+                document.getElementById('stat-topics-label').textContent = `/ ${global.totalTopics}`;
+
+                // SVG Update
+                const svgPath = document.getElementById('svg-progress-path');
+                const textPercent = document.getElementById('ui-overall-percentage');
+                const motivation = document.getElementById('ui-motivation-text');
+
+                // Restart animation
+                svgPath.style.setProperty('--target-progress', global.percent);
+                svgPath.classList.remove('animate-draw-stroke');
+                void svgPath.offsetWidth; // trigger reflow
+                svgPath.classList.add('animate-draw-stroke');
+
+                if (global.percent === 100) svgPath.style.stroke = "url(#gradient-success)";
+                else svgPath.style.stroke = "url(#gradient)";
+
+                textPercent.textContent = `${global.percent}%`;
+
+                if (global.percent === 100) motivation.textContent = "Outstanding! You are 100% prepared.";
+                else if (global.percent > 75) motivation.textContent = "Great job! Almost at the finish line.";
+                else motivation.textContent = "Consistent effort yields mastery.";
+
+                // Focus Engine UI Update
+                const focus = Engine.analyzeFocus();
+                document.getElementById('ui-urgent-subject').textContent = focus.target ? focus.target.course : "All Systems Nominal";
+                document.getElementById('ui-urgent-reason').innerHTML = focus.target ?
+                    `<span class="${focus.reason.includes('Critical') ? 'text-rose-500' : 'text-slate-500 dark:text-slate-400'}">${focus.reason}</span>` :
+                    "No pending tasks detected.";
+                document.getElementById('ui-velocity').innerHTML = focus.target ?
+                    `<i data-lucide="zap" class="inline h-3 w-3 text-amber-500 mr-1"></i>${focus.velocity} topics/day` :
+                    "0 pace";
+                lucide.createIcons();
+            }
+        };
+
+        /**
+         * 7. UTILITIES
+         */
+        const Utils = {
+            debounce(func, wait) {
+                let timeout;
+                return function(...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func(...args), wait);
+                };
+            },
+            fireConfetti() {
+                const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+                for (let i = 0; i < 70; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'confetti w-2 h-2 rounded-full absolute top-0';
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.animation = `confetti-fall ${Math.random() * 2 + 1.5}s cubic-bezier(.37,0,.63,1) forwards`;
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 3500);
+                }
+            },
+            toast(msg, type = 'success') {
+                const c = document.getElementById('toast-container');
+                const t = document.createElement('div');
+                const styles = type === 'success' ? 'bg-emerald-500 text-white' : (type === 'error' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-white');
+                t.className = `${styles} px-4 py-3 rounded-xl shadow-xl transform transition-all duration-300 translate-y-10 opacity-0 flex items-center gap-2 text-sm font-semibold border border-white/10`;
+                t.innerHTML = `<i data-lucide="${type==='success'?'check-circle':'alert-circle'}" class="h-4 w-4"></i> ${msg}`;
+                c.appendChild(t);
+                lucide.createIcons();
+                requestAnimationFrame(() => t.classList.remove('translate-y-10', 'opacity-0'));
+                setTimeout(() => {
+                    t.classList.add('translate-y-10', 'opacity-0');
+                    setTimeout(() => t.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        /**
+         * 8. CONTROLLER (DOM Event Bindings)
+         */
+        const Controller = {
+            init() {
+                this.bindTheme();
+                this.bindInputs();
+                this.bindInteractions();
+                this.startClock();
+            },
+
+            bindTheme() {
+                const html = document.documentElement;
+                const isDark = localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
+                    html.classList.add('dark');
+                    document.getElementById('theme-icon-light').classList.remove('hidden');
+                } else {
+                    document.getElementById('theme-icon-dark').classList.remove('hidden');
+                }
+
+                document.getElementById('theme-toggle').addEventListener('click', () => {
+                    html.classList.toggle('dark');
+                    const dark = html.classList.contains('dark');
+                    localStorage.setItem('theme', dark ? 'dark' : 'light');
+                    document.getElementById('theme-icon-dark').classList.toggle('hidden', dark);
+                    document.getElementById('theme-icon-light').classList.toggle('hidden', !dark);
+                });
+            },
+
+            bindInputs() {
+                document.getElementById('input-search').addEventListener('input', Utils.debounce(e => Store.setUI('search', e.target.value), 300));
+                document.getElementById('select-filter').addEventListener('change', e => Store.setUI('filter', e.target.value));
+                document.getElementById('select-sort').addEventListener('change', e => Store.setUI('sort', e.target.value));
+
+                document.getElementById('btn-toggle-all').addEventListener('click', () => {
+                    const expanded = !Store.ui.expanded;
+                    Store.setUI('expanded', expanded);
+                    document.getElementById('text-toggle-all').textContent = expanded ? 'Collapse' : 'Expand';
+                    document.getElementById('icon-toggle-all').setAttribute('data-lucide', expanded ? 'minimize-2' : 'maximize-2');
+                    lucide.createIcons();
+                });
+            },
+
+            bindInteractions() {
+                const container = document.getElementById('container-schedule');
+
+                // Event Delegation for high performance
+                container.addEventListener('click', e => {
+                    // Accordion Toggle
+                    const header = e.target.closest('.card-header');
+                    if (header && !e.target.closest('label')) {
+                        const card = header.closest('.card-wrapper');
+                        card.classList.toggle('card-expanded');
+                        card.querySelector('.syllabus-wrapper').classList.toggle('open');
+                        header.setAttribute('aria-expanded', card.classList.contains('card-expanded'));
+                    }
+                });
+
+                // Checkbox state delegation
+                container.addEventListener('change', e => {
+                    const t = e.target;
+                    if (t.classList.contains('cb-topic')) {
+                        Store.setTopic(t.getAttribute('data-course'), t.getAttribute('data-topic'), t.checked);
+                        // Visual update for the specific text
+                        const span = t.nextElementSibling;
+                        if (t.checked) span.classList.add('text-slate-400', 'dark:text-slate-600', 'line-through');
+                        else span.classList.remove('text-slate-400', 'dark:text-slate-600', 'line-through');
+                    } else if (t.classList.contains('unit-checkbox')) {
+                        const cId = t.getAttribute('data-course');
+                        const uId = t.getAttribute('data-unit');
+                        Store.setUnit(cId, uId, parseInt(t.getAttribute('data-count')), t.checked);
+
+                        // Sync child visuals
+                        const card = t.closest('.card-wrapper');
+                        card.querySelectorAll(`.cb-topic[data-unit="${uId}"]`).forEach(cb => {
+                            cb.checked = t.checked;
+                            const span = cb.nextElementSibling;
+                            if (t.checked) span.classList.add('text-slate-400', 'dark:text-slate-600', 'line-through');
+                            else span.classList.remove('text-slate-400', 'dark:text-slate-600', 'line-through');
+                        });
+                    }
+                });
+            },
+
+            startClock() {
+                const el = document.getElementById('ui-main-countdown');
+                const labelEl = document.getElementById('countdown-label');
+
+                const tick = () => {
+                    const now = new Date().getTime();
+                    // Include a 1-hour buffer so the current exam remains visible while it's ongoing
+                    const next = DataStore.find(c => new Date(c.isoDate).getTime() + 3600000 > now);
+
+                    if (!next) {
+                        el.innerHTML = `<span class="text-emerald-500">All Completed</span>`;
+                        if (labelEl) labelEl.textContent = "Status";
+                        return;
+                    }
+
+                    // Show which exam the countdown is for
+                    if (labelEl) labelEl.textContent = `Next: ${next.courseCode}`;
+
+                    const examTime = new Date(next.isoDate).getTime();
+
+                    // Display In Progress if currently taking the exam
+                    if (now >= examTime) {
+                        el.innerHTML = `<span class="text-brand-500 tracking-wider">In Progress</span>`;
+                        return;
+                    }
+
+                    const dist = examTime - now;
+                    const f = n => String(Math.floor(n)).padStart(2, '0');
+                    el.innerHTML = `${f(dist/(86400000))}<span class="text-slate-300 dark:text-slate-600">:</span>${f((dist%86400000)/3600000)}<span class="text-slate-300 dark:text-slate-600">:</span>${f((dist%3600000)/60000)}<span class="text-slate-300 dark:text-slate-600">:</span><span class="text-brand-500">${f((dist%60000)/1000)}</span>`;
+                };
+                tick();
+                setInterval(tick, 1000);
+            }
+        };
+
+        // Application Bootstrap
+        document.addEventListener('DOMContentLoaded', () => {
+            Renderer.init();
+            Controller.init();
+            Store.init(); // Triggers the initial pipeline
+        });
+    </script>
+</body>
+
+</html>
